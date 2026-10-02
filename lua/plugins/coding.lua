@@ -84,7 +84,7 @@ return {
   -- formatting
   {
     'stevearc/conform.nvim',
-    event = { 'BufReadPre', 'BufNewFile' },
+    event = { 'BufReadPre', 'BufNewFile', 'BufWritePre' },
     opts = {
       formatters_by_ft = {
         lua = { 'stylua' },

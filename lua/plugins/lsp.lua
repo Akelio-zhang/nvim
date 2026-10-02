@@ -94,14 +94,10 @@ return {
 
       vim.lsp.config('jdtls', {
         root_markers = {
+          -- Prefer the build workspace over an enclosing monorepo.
+          { 'mvnw', 'gradlew', 'settings.gradle', 'settings.gradle.kts' },
+          { 'pom.xml', 'build.gradle', 'build.gradle.kts', 'build.xml' },
           '.git',
-          'mvnw',
-          'gradlew',
-          'pom.xml',
-          'build.gradle',
-          'build.gradle.kts',
-          'settings.gradle',
-          'settings.gradle.kts',
         },
       })
 

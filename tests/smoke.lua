@@ -7,7 +7,22 @@ local function run()
   end
 
   vim.api.nvim_exec_autocmds('User', { pattern = 'VeryLazy' })
-  check(require('core.version').version() == '0.3.0', 'release version')
+  check(require('core.version').version() == '0.3.1', 'release version')
+
+  local dir = vim.fn.tempname()
+  vim.fn.mkdir(dir, 'p')
+
+  -- Exercise the dashboard's unnamed-buffer flow before anything loads Conform.
+  check(package.loaded.conform == nil, 'Conform starts unloaded')
+  vim.cmd('enew!')
+  vim.bo.filetype = 'javascript'
+  vim.api.nvim_buf_set_lines(0, 0, -1, false, { 'const value={a:1,b:2}' })
+  local first_save = dir .. '/first-save.js'
+  vim.cmd('write ' .. vim.fn.fnameescape(first_save))
+  check(
+    table.concat(vim.fn.readfile(first_save), '\n') == 'const value = { a: 1, b: 2 };',
+    'unnamed buffer formats on first save'
+  )
 
   for _, ft in ipairs({ 'sh', 'javascript', 'javascriptreact', 'typescript', 'typescriptreact', 'markdown' }) do
     vim.cmd('enew!')
@@ -17,8 +32,37 @@ local function run()
     check(vim.bo.indentexpr:find('nvim-treesitter', 1, true), 'Treesitter indentation: ' .. ft)
   end
 
-  local dir = vim.fn.tempname()
-  vim.fn.mkdir(dir, 'p')
+  -- Dispatch the real mapping without reading the clipboard or writing an image.
+  vim.api.nvim_exec2(
+    [[
+    function! mdip#MarkdownClipboardImage()
+      let g:nvim_smoke_image_paste_called = 1
+    endfunction
+  ]],
+    {}
+  )
+  vim.api.nvim_feedkeys(' mi', 'xt', false)
+  check(vim.g.nvim_smoke_image_paste_called == 1, 'Markdown image paste mapping dispatches')
+  vim.cmd('enew!')
+  vim.bo.filetype = 'text'
+  check(vim.fn.maparg(' mi', 'n') == '', 'image paste mapping is Markdown-only')
+
+  local project = dir .. '/repo/apps/java-project'
+  vim.fn.mkdir(project .. '/src', 'p')
+  vim.fn.mkdir(dir .. '/repo/.git', 'p')
+  vim.fn.writefile({}, project .. '/pom.xml')
+  vim.fn.writefile({}, project .. '/src/Main.java')
+  local markers = vim.lsp.config.jdtls.root_markers
+  check(
+    vim.uv.fs_realpath(vim.fs.root(project .. '/src/Main.java', markers)) == vim.uv.fs_realpath(project),
+    'Java project root takes precedence over enclosing Git repo'
+  )
+  vim.fn.writefile({}, dir .. '/repo/mvnw')
+  check(
+    vim.uv.fs_realpath(vim.fs.root(project .. '/src/Main.java', markers)) == vim.uv.fs_realpath(dir .. '/repo'),
+    'Java Maven wrapper preserves multi-module workspace'
+  )
+
   local file = dir .. '/smoke.js'
   vim.cmd.edit(file)
   local conform = require('conform')

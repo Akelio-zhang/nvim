@@ -17,7 +17,7 @@ Treesitter 在首次启动时异步安装配置中的解析器，完成后会自
 受支持文件启用高亮和缩进。Shell、JSX、TypeScript/TSX、Markdown 均已覆盖。
 `nvim .` 和 `:edit <目录>` 会交给 Yazi 打开。
 
-保存文件时自动格式化；前端优先运行可用的 `prettierd`，否则运行 `prettier`，
+保存文件时自动格式化，包括从启动页新建的无名缓冲区首次保存；前端优先运行可用的 `prettierd`，否则运行 `prettier`，
 不会重复执行两者。外部格式化器不可用时，只能回退到支持格式化的 LSP。
 
 ## 常用快捷键
@@ -33,6 +33,9 @@ Treesitter 在首次启动时异步安装配置中的解析器，完成后会自
 - `<space>fp`：恢复上次 Telescope 会话
 - `<space>ya`：在当前文件位置打开 Yazi
 - `<space>yd`：在工作目录打开 Yazi
+
+Yazi 的 `<C-y>` 复制相对路径功能仅在路径解析工具可用时启用：macOS 需要
+`grealpath`（GNU coreutils），其他平台需要 `realpath`。
 
 ### LSP / 诊断 / 格式化
 
@@ -55,6 +58,7 @@ Treesitter 在首次启动时异步安装配置中的解析器，完成后会自
 
 ### Markdown
 
+- `<space>mi`：粘贴剪贴板图片到当前 Markdown 文件旁的 `img/` 目录
 - `<M-T>`：表格模式开关（table-mode）
 - `<M-R>`：表格重排
 - `:MarkdownPreview`：打开 Markdown 实时预览
@@ -72,6 +76,15 @@ nvim --headless -i NONE '+luafile tests/smoke.lua'
 ```
 
 检查会使用临时文件验证高亮、保存格式化、颜色预览、分屏、目录路由及 LSP 启用状态。
+
+受限环境中若 WakaTime 无法写入用户目录，可仅为测试禁用它：
+
+```sh
+nvim --headless -i NONE --cmd 'let g:loaded_wakatime = 1' '+luafile tests/smoke.lua'
+```
+
+Java 工作区优先按 Maven/Gradle 包装器及 settings 文件识别，再查找项目构建文件，
+最后回退到 Git 根目录，避免把仓库内独立项目合并为同一个工作区。
 
 ## 插件功能索引
 

@@ -41,15 +41,7 @@ keymap({ 'n', 'v' }, '<SPACE>cf', function()
   end
 end, opts)
 
--- telescope
-keymap('n', '<SPACE>ff', '<Cmd>Telescope find_files<CR>', opts)
-keymap('n', '<SPACE>fh', '<Cmd>Telescope find_files search_dirs=~<CR>', opts)
-keymap('n', '<SPACE>fg', '<Cmd>Telescope git_files<CR>', opts)
-keymap('n', '<SPACE>fo', '<Cmd>Telescope oldfiles<CR>', opts)
-keymap('n', '<SPACE>fb', '<Cmd>Telescope buffers<CR>', opts)
-keymap('n', '<SPACE>fl', '<Cmd>Telescope live_grep<CR>', opts)
-keymap('n', '<SPACE>fd', '<Cmd>Telescope diagnostics<CR>', opts)
-keymap('n', '<SPACE>fp', '<Cmd>Telescope resume<CR>', opts)
+-- Telescope mappings live in its plugin spec.
 keymap('n', '<SPACE>ft', '<Cmd>TodoTelescope<CR>', opts)
 
 -- lazygit

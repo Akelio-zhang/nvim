@@ -13,5 +13,13 @@ return {
   {
     'ferrine/md-img-paste.vim',
     ft = 'markdown',
+    keys = {
+      {
+        '<space>mi',
+        '<cmd>call mdip#MarkdownClipboardImage()<cr>',
+        ft = 'markdown',
+        desc = 'Paste clipboard image',
+      },
+    },
   },
 }

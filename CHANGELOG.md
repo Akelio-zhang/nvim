@@ -32,6 +32,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [0.3.1] - 2026-10-02
+
+### Fixed
+- Format unnamed buffers on their first save by also loading Conform on `BufWritePre`.
+- Add a Markdown-only `<space>mi` mapping for pasting clipboard images.
+- Detect Java build workspaces before falling back to an enclosing Git repository.
+- Disable Yazi's relative-path copy shortcut when its required resolver is unavailable.
+
+### Changed
+- Keep Telescope shortcuts in its plugin spec to remove duplicate mappings.
+- Extend smoke coverage for first-save formatting, Markdown image paste dispatch and Java workspace detection.
+- Include the existing plugin lockfile updates in the tested release.
+
 ## [0.3.0] - 2026-09-06
 
 ### Added

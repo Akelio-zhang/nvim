@@ -22,12 +22,17 @@ return {
         desc = "Open the file manager in nvim's working directory",
       },
     },
-    opts = {
-      open_for_directories = true,
-      keymaps = {
-        show_help = '<f1>',
-      },
-    },
+    opts = function()
+      local realpath = vim.uv.os_uname().sysname == 'Darwin' and 'grealpath' or 'realpath'
+      return {
+        open_for_directories = true,
+        keymaps = {
+          show_help = '<f1>',
+          -- Yazi defaults to <C-y>; disable it when its resolver is unavailable.
+          copy_relative_path_to_selected_files = vim.fn.executable(realpath) == 1 and '<c-y>' or false,
+        },
+      }
+    end,
   },
 
   -- file finder
@@ -43,11 +48,13 @@ return {
     },
     keys = {
       { '<space>ff', '<cmd>Telescope find_files<cr>', desc = 'Find Files' },
+      { '<space>fh', '<cmd>Telescope find_files search_dirs=~<cr>', desc = 'Find Files in Home' },
       { '<space>fg', '<cmd>Telescope git_files<cr>', desc = 'Git Files' },
       { '<space>fo', '<cmd>Telescope oldfiles<cr>', desc = 'Oldfiles' },
       { '<space>fb', '<cmd>Telescope buffers<cr>', desc = 'Buffers' },
       { '<space>fl', '<cmd>Telescope live_grep<cr>', desc = 'Live Grep' },
       { '<space>fd', '<cmd>Telescope diagnostics<cr>', desc = 'Diagnostics' },
+      { '<space>fp', '<cmd>Telescope resume<cr>', desc = 'Resume Search' },
     },
     config = function()
       require('telescope').setup({
