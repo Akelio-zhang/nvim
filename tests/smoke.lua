@@ -7,7 +7,7 @@ local function run()
   end
 
   vim.api.nvim_exec_autocmds('User', { pattern = 'VeryLazy' })
-  check(require('core.version').version() == '0.3.1', 'release version')
+  check(require('core.version').version() == '0.3.2', 'release version')
 
   local dir = vim.fn.tempname()
   vim.fn.mkdir(dir, 'p')

@@ -30,6 +30,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+_Nothing yet._
+
+## [0.3.2] - 2026-12-19
+
 ### Added
 - Enable Ruff alongside Pyright when available, project-aware ESLint diagnostics, and Vue 3 support through vue_ls and ts_ls.
 - Cover formatter selection and language server integration in the smoke tests.
