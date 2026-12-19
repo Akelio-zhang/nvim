@@ -10,15 +10,22 @@
 1. 启动 Neovim 后执行 `:Lazy sync`
 2. 执行 `:Mason` 确认语言服务器已安装
 3. 前端格式化安装 `bun add --global prettier`，确保 Bun 的 bin 目录在 PATH 中；也可以在项目中使用 `bun add --dev prettier`
-4. 按使用的语言准备 `stylua`、`ruff`、`google-java-format`、`goimports`、`gofmt`、`rustfmt`；Mason 的 LSP 安装不会自动安装这些格式化器
+4. 按需准备 `stylua`、`ruff`、`gofmt` 和 `rustfmt`。其余工具可用 `:MasonInstall goimports google-java-format shellcheck shfmt` 安装，已有对应命令则无需重复安装
 5. 执行 `:ConformInfo` 和 `:checkhealth` 排查环境问题
 
 Treesitter 在首次启动时异步安装配置中的解析器，完成后会自动为已打开的
 受支持文件启用高亮和缩进。Shell、JSX、TypeScript/TSX、Markdown 均已覆盖。
 `nvim .` 和 `:edit <目录>` 会交给 Yazi 打开。
 
-保存文件时自动格式化，包括从启动页新建的无名缓冲区首次保存；前端优先运行可用的 `prettierd`，否则运行 `prettier`，
-不会重复执行两者。外部格式化器不可用时，只能回退到支持格式化的 LSP。
+## 诊断与格式化
+
+保存（含无名缓冲区首次保存）和手动格式化统一由 Conform 调度。仅当外部格式化器不可用时回退到 LSP；保存超时为 1500 ms。
+
+- Python：Pyright 负责类型检查、补全和悬停。检测到 `ruff` 时，用其内置服务器做 lint 和导入整理，保存只执行 `ruff format`，不自动修复 lint。
+- Go：gopls 启用 Staticcheck；保存优先使用 `goimports`，缺失时才用 `gofmt`。
+- JS/TS、Vue、HTML、CSS、JSON/JSONC：优先 `prettierd`，否则 `prettier`。ESLint 仅在有配置的项目中提供诊断和手动修复，需在项目内安装 ESLint。Vue 3 的脚本由 ts_ls 和 Mason 随 vue_ls 安装的 TypeScript 插件处理。
+- Bash：bashls 调用 ShellCheck 和 shfmt，无需再注册单独的 lint 或格式化钩子。
+- Rust：rust-analyzer 使用 Clippy 检查，按项目选择 features；保存用 rustfmt。
 
 ## 常用快捷键
 

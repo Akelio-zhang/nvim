@@ -20,6 +20,8 @@ return {
         'rust_analyzer',
         'html',
         'ts_ls',
+        'vue_ls',
+        'eslint',
         'cssls',
         'jsonls',
         'bashls',
@@ -106,24 +108,43 @@ return {
           gopls = {
             analyses = { unusedparams = true },
             staticcheck = true,
-            gofumpt = true,
           },
         },
       })
 
+      -- Reuse the same Ruff executable as Conform; no second Mason install.
+      local has_ruff = vim.fn.executable('ruff') == 1
+      if has_ruff then
+        vim.lsp.config('ruff', {
+          on_init = function(client)
+            client.server_capabilities.hoverProvider = false -- Pyright owns hover
+          end,
+        })
+        vim.lsp.enable('ruff')
+      end
+
       vim.lsp.config('pyright', {
         settings = {
+          pyright = { disableOrganizeImports = has_ruff },
           python = {
             analysis = {
               typeCheckingMode = 'standard',
               autoImportCompletions = true,
-              autoSearchPaths = true,
-              useLibraryCodeForTypes = true,
-              diagnosticMode = 'openFilesOnly',
             },
-            completion = {
-              completeFunctionParens = true,
-            },
+          },
+        },
+      })
+
+      -- Keep lspconfig's project detection; ESLint diagnoses, Prettier formats.
+      vim.lsp.config('eslint', { settings = { format = false } })
+
+      -- Vue 3 forwards script requests to ts_ls via Mason's bundled plugin.
+      local vue_path = vim.fn.stdpath('data') .. '/mason/packages/vue-language-server/node_modules/@vue/language-server'
+      vim.lsp.config('ts_ls', {
+        filetypes = vim.list_extend(vim.deepcopy(vim.lsp.config.ts_ls.filetypes), { 'vue' }),
+        init_options = {
+          plugins = {
+            { name = '@vue/typescript-plugin', location = vue_path, languages = { 'vue' } },
           },
         },
       })
@@ -131,16 +152,11 @@ return {
       vim.lsp.config('rust_analyzer', {
         settings = {
           ['rust-analyzer'] = {
-            cargo = { allFeatures = true },
             checkOnSave = true,
             check = { command = 'clippy' },
           },
         },
       })
-
-      -- Servers are started by mason-lspconfig's `automatic_enable`, which
-      -- calls vim.lsp.enable for each installed server after the vim.lsp.config
-      -- calls above have registered their settings.
     end,
   },
 }

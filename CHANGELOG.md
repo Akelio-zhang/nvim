@@ -30,7 +30,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-_Nothing yet._
+### Added
+- Enable Ruff alongside Pyright when available, project-aware ESLint diagnostics, and Vue 3 support through vue_ls and ts_ls.
+- Cover formatter selection and language server integration in the smoke tests.
+
+### Changed
+- Share Conform's LSP fallback between manual and save formatting, allow 1500 ms on save, and use Prettier for JSONC.
+- Respect project feature selection when running Clippy through rust-analyzer.
+
+### Fixed
+- Run goimports or gofmt, not both, and keep ESLint out of formatting.
+- Disable blink.cmp's frecency tracking to avoid background database initialization errors while retaining Rust matching.
 
 ## [0.3.1] - 2026-10-02
 

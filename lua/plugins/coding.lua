@@ -1,3 +1,5 @@
+local prettier = { 'prettierd', 'prettier', stop_after_first = true }
+
 return {
   -- git
   {
@@ -88,17 +90,19 @@ return {
     opts = {
       formatters_by_ft = {
         lua = { 'stylua' },
-        javascript = { 'prettierd', 'prettier', stop_after_first = true },
-        typescript = { 'prettierd', 'prettier', stop_after_first = true },
-        javascriptreact = { 'prettierd', 'prettier', stop_after_first = true },
-        typescriptreact = { 'prettierd', 'prettier', stop_after_first = true },
-        html = { 'prettierd', 'prettier', stop_after_first = true },
-        css = { 'prettierd', 'prettier', stop_after_first = true },
-        json = { 'prettierd', 'prettier', stop_after_first = true },
-        vue = { 'prettierd', 'prettier', stop_after_first = true },
+        javascript = prettier,
+        typescript = prettier,
+        javascriptreact = prettier,
+        typescriptreact = prettier,
+        html = prettier,
+        css = prettier,
+        json = prettier,
+        jsonc = prettier,
+        vue = prettier,
         python = { 'ruff_format' },
         java = { 'google-java-format' },
-        go = { 'goimports', 'gofmt' },
+        -- goimports also runs gofmt; only use gofmt if goimports is missing.
+        go = { 'goimports', 'gofmt', stop_after_first = true },
         rust = { 'rustfmt' },
       },
       formatters = {
@@ -106,10 +110,8 @@ return {
           prepend_args = { '--aosp' },
         },
       },
-      format_on_save = {
-        timeout_ms = 600,
-        lsp_format = 'fallback',
-      },
+      default_format_opts = { lsp_format = 'fallback' },
+      format_on_save = { timeout_ms = 1500 },
     },
   },
 

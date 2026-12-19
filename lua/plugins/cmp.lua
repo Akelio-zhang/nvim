@@ -40,7 +40,11 @@ return {
       sources = {
         default = { 'lsp', 'path', 'snippets', 'buffer' },
       },
-      fuzzy = { implementation = 'prefer_rust_with_warning' },
+      fuzzy = {
+        implementation = 'prefer_rust_with_warning',
+        -- Avoid blink 1.x background writes before the frecency database is ready.
+        frecency = { enabled = false },
+      },
     },
     opts_extend = { 'sources.default' },
   },

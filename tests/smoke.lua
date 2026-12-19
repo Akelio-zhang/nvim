@@ -81,6 +81,25 @@ local function run()
   check(#formatters == 1 and formatters[1].name == 'prettierd', 'prefer first formatter when both are available')
   conform.formatters.prettierd = original_prettierd
 
+  -- Simulate both Go tools, then just gofmt, without running either stub.
+  vim.cmd.edit(dir .. '/smoke.go')
+  local goimports, gofmt = conform.formatters.goimports, conform.formatters.gofmt
+  conform.formatters.goimports = { command = vim.v.progpath }
+  conform.formatters.gofmt = { command = vim.v.progpath }
+  formatters = conform.list_formatters_to_run(0)
+  check(#formatters == 1 and formatters[1].name == 'goimports', 'goimports replaces gofmt')
+  conform.formatters.goimports = { command = dir .. '/missing-goimports' }
+  formatters = conform.list_formatters_to_run(0)
+  check(#formatters == 1 and formatters[1].name == 'gofmt', 'gofmt fallback without goimports')
+  conform.formatters.goimports, conform.formatters.gofmt = goimports, gofmt
+
+  check(vim.lsp.config.eslint.settings.format == false, 'ESLint does not compete with Prettier')
+  check(vim.tbl_contains(vim.lsp.config.ts_ls.filetypes, 'vue'), 'TypeScript handles Vue scripts')
+  if vim.fn.executable('ruff') == 1 then
+    check(vim.lsp.is_enabled('ruff'), 'Ruff enabled alongside Pyright')
+    check(vim.lsp.config.pyright.settings.pyright.disableOrganizeImports, 'Ruff owns import organization')
+  end
+
   vim.cmd.edit(dir .. '/smoke.css')
   vim.api.nvim_buf_set_lines(0, 0, -1, false, { 'body { color: #ff0000; }' })
   require('colorizer').attach_to_buffer(0)
@@ -124,6 +143,8 @@ local function run()
     'rust_analyzer',
     'html',
     'ts_ls',
+    'vue_ls',
+    'eslint',
     'cssls',
     'jsonls',
     'bashls',

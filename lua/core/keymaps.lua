@@ -37,7 +37,7 @@ keymap('n', '<SPACE>dl', vim.diagnostic.setloclist, opts)
 keymap({ 'n', 'v' }, '<SPACE>cf', function()
   local ok, conform = pcall(require, 'conform')
   if ok then
-    conform.format({ async = true, lsp_format = 'fallback' })
+    conform.format({ async = true })
   end
 end, opts)
 
